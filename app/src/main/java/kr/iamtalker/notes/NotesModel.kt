@@ -279,6 +279,7 @@ class NotesModel(app: Application) : AndroidViewModel(app) {
                     say("$label ${i + 1}/${targets.size}")
                 }
             }
+            applyLocal()
             messageCopy = fail > 0   // 실패가 있을 때만 오류 글을 복사할 수 있게 한다
             message = trf("%s: %s개 완료", label, ok) + if (fail > 0) trf(", %s개 실패 (%s)", fail, lastErr) else ""
             refresh()
@@ -540,7 +541,7 @@ class NotesModel(app: Application) : AndroidViewModel(app) {
         searchJob?.cancel()
         val base = notes
         searchJob = viewModelScope.launch {
-            delay(120)
+            if (query.isNotBlank()) delay(120)   // 입력 중인 검색어만 잠깐 기다린다(노트북·태그·정렬 전환은 바로)
             val dq = DateQuery.split(query)
             val q = QueryParser.parse(dq.rest)
             val f = folder
@@ -630,10 +631,22 @@ class NotesModel(app: Application) : AndroidViewModel(app) {
         return r
     }
 
+    /** 옮기거나 휴지통에 보낸 노트(옛 uri → 새 노트, 없어졌으면 빈 값). 폴더를 다시 훑기 전에 목록에 먼저 반영한다 */
+    private val localChanges = java.util.concurrent.ConcurrentHashMap<android.net.Uri, java.util.Optional<Note>>()
+
+    /** 화면(메인) 쪽에서 부른다 */
+    fun applyLocal() {
+        if (localChanges.isEmpty()) return
+        val done = HashMap(localChanges)
+        done.keys.forEach { localChanges.remove(it) }
+        publish(notes.mapNotNull { val c = done[it.uri]; if (c == null) it else c.orElse(null) } + conflicts.map { it.conflict })
+    }
+
     fun moveNote(n: Note, dstFolder: String): Note {
         val id = folderIds[dstFolder] ?: if (dstFolder.isEmpty()) android.provider.DocumentsContract.getTreeDocumentId(tree!!)
             else throw IllegalStateException(tr("이 노트북으로는 옮길 수 없습니다"))
         val r = NoteRepo.move(getApplication(), tree!!, n, dstFolder, id)
+        localChanges[n.uri] = java.util.Optional.of(r)
         favMove(n, r)
         runCatching {
             History.moveHistory(getApplication(), tree!!, History.relOf(n), History.relOf(r))
@@ -644,6 +657,7 @@ class NotesModel(app: Application) : AndroidViewModel(app) {
 
     fun trashNote(n: Note) {
         NoteRepo.trash(getApplication(), tree!!, n)
+        localChanges[n.uri] = java.util.Optional.empty()
         History.journal(getApplication(), tree!!, "delete", History.relOf(n), detail = "휴지통")
     }
 

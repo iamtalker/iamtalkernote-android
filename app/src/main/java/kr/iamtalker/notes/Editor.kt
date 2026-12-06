@@ -164,6 +164,7 @@ fun Editor(start: Note, model: NotesModel, onClose: () -> Unit, onOpenTitle: (St
         scope.launch {
             try {
                 val n = withContext(Dispatchers.IO) { work() }
+                model.applyLocal()
                 if (n == null) onClose() else note = n
             } catch (e: Exception) {
                 error = e.message ?: e.javaClass.simpleName
