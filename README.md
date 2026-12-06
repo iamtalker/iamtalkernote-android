@@ -4,7 +4,7 @@
 
 > **짝이 되는 저장소 — 개발할 때는 둘 다 읽으세요.** 데스크톱 앱 [iamtalkernote](https://github.com/iamtalker/iamtalkernote)의 README 와 docs/sync-design.md 를 함께 보세요. 두 앱은 같은 노트 폴더의 파일 형식(머리말, `태그:` 줄, `.history/`, `.trash/`, `.resources/`)을 공유하므로 한쪽을 바꾸면 다른 쪽도 확인해야 합니다.
 
-[iamtalkernote](https://github.com/iamtalker/iamtalkernote)(윈도 노트·문서 앱)의 안드로이드 짝입니다. 컴퓨터의 iamtalkernote 와 **같은 노트 폴더(마크다운 파일)** 를 폰에서 읽고 고치는 앱입니다. 현재 **1.4.65** 입니다. 개발 PC 의 에뮬레이터(안드로이드 14)와 사용자의 폰에서 확인하며 고칩니다.
+[iamtalkernote](https://github.com/iamtalker/iamtalkernote)(윈도 노트·문서 앱)의 안드로이드 짝입니다. 컴퓨터의 iamtalkernote 와 **같은 노트 폴더(마크다운 파일)** 를 폰에서 읽고 고치는 앱입니다. 현재 **1.4.66** 입니다. 개발 PC 의 에뮬레이터(안드로이드 14)와 사용자의 폰에서 확인하며 고칩니다.
 
 변경 기록은 [CHANGELOG.md](CHANGELOG.md).
 
@@ -27,14 +27,17 @@ cd iamtalkernote-android
 ./gradlew assembleDebug        # → app/build/outputs/apk/debug/app-debug.apk
 ```
 
+**배포용 APK 는 release 빌드**입니다(디버그 빌드는 몇 배 느립니다): `./gradlew assembleRelease` 뒤 `zipalign` 하고 `apksigner` 로 `~/.android/debug.keystore` 서명(기존 설치에 덮어 설치되게 키를 바꾸지 않습니다).
+
 단위 시험(`./gradlew testDebugUnitTest`)은 한글 경로에서는 클래스를 못 찾으니 영문 경로 사본에서 돌립니다.
 
 `local.properties` 의 `sdk.dir` 은 사용자마다 달라서 저장소에 없습니다(환경 변수 `ANDROID_HOME` 도 됩니다).
 
 내장 동기화를 쓰려면 Syncthing-Fork 릴리스 APK 의 `lib/<abi>/libsyncthingnative.so` 를 `app/src/main/jniLibs/<abi>/` 에 두세요([prototypes/syncthing-embed](prototypes/syncthing-embed/README.md) 참고). 없으면 Fork 마법사를 씁니다.
 
-## 현재 상태 · 다음 작업 (2026-11-21)
-- 안드로이드 **[v1.4.65](https://github.com/iamtalker/iamtalkernote-android/releases/tag/v1.4.65)** (versionCode 87). 변경 내용과 확인 결과는 CHANGELOG.md 의 1.4.65 항목에 있습니다.
+## 현재 상태 · 다음 작업 (2026-12-06)
+- 안드로이드 **[v1.4.66](https://github.com/iamtalker/iamtalkernote-android/releases/tag/v1.4.66)** (versionCode 88). 변경 내용과 확인 결과는 CHANGELOG.md 의 1.4.66 항목에 있습니다.
+- **1.4.66 검증:** 단위 시험 132개 통과, 에뮬레이터에서 실행 확인. 이동·휴지통의 목록 즉시 반영과 실제 폰은 아직 확인하지 않았습니다.
 - **1.4.65 검증:** 단위 시험 132개 통과, 에뮬레이터에서 재생 중 막대 이동 확인. `.resources` 로컬 동영상과 실제 폰에서는 아직 확인하지 않았습니다.
 - **1.4.60 검증:** 단위 시험 126개 통과. 색인 표 옮기기는 PC 의 SQLite 로만 확인했습니다. 에뮬레이터와 실제 폰에서 업데이트 뒤 첫 실행(표 옮기기)과 목록 읽기 시간은 아직 확인하지 않았습니다.
 - **1.4.59 검증:** 단위 시험 126개 통과. 루리웹 모바일 페이지를 앱 규칙으로 돌려 본문만 나오는 것을 확인했습니다. 실제 폰에서 공유 클리핑이 깨끗하게 되는지는 아직 확인하지 않았습니다.
