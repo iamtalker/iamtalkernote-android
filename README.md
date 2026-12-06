@@ -27,6 +27,8 @@ cd iamtalkernote-android
 ./gradlew assembleDebug        # → app/build/outputs/apk/debug/app-debug.apk
 ```
 
+릴리스는 `app/build.gradle.kts` 의 버전을 올려 커밋한 뒤 `py -3 tools/release.py --publish --notes notes.md` 로 합니다(`--publish` 없이는 시험·빌드·서명·APK 검사만). 디버그 빌드·다른 서명 키·엔진 없는 APK 는 게시하지 않습니다.
+
 **배포용 APK 는 release 빌드**입니다(디버그 빌드는 몇 배 느립니다): `./gradlew assembleRelease` 뒤 `zipalign` 하고 `apksigner` 로 `~/.android/debug.keystore` 서명(기존 설치에 덮어 설치되게 키를 바꾸지 않습니다).
 
 단위 시험(`./gradlew testDebugUnitTest`)은 한글 경로에서는 클래스를 못 찾으니 영문 경로 사본에서 돌립니다.
